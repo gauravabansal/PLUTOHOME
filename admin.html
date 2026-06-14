@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLUTOI HOME | Catalog Administration</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Lucide Icons via CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+    <!-- Lock Screen Wrapper -->
+    <div class="lock-screen-wrapper" id="lockScreen">
+        <div class="lock-card">
+            <div class="lock-icon">
+                <i data-lucide="lock"></i>
+            </div>
+            <h2>PLUTOI Catalog Control</h2>
+            <p>Enter the 6-digit security code to manage the product showcase.</p>
+            
+            <form id="lockForm" class="lock-form">
+                <input type="password" id="accessCode" placeholder="Enter Access Code" maxlength="6" autofocus required>
+                <button type="submit" class="btn btn-primary">Unlock System</button>
+                <p class="error-msg" id="loginError">Incorrect access code. Please try again.</p>
+            </form>
+            <a href="index.html" class="back-link">&larr; Return to Website</a>
+        </div>
+    </div>
+
+    <!-- Admin Panel Dashboard (Hidden by default) -->
+    <div class="admin-dashboard-wrapper hidden" id="adminDashboard">
+        <header class="admin-header">
+            <div class="admin-header-container">
+                <div class="brand">
+                    <h2>P L U T O I   H O M E</h2>
+                    <span>Administration Console</span>
+                </div>
+                <div class="header-actions">
+                    <a href="index.html" class="btn btn-secondary-outline">&larr; View Store</a>
+                    <button class="btn btn-nav" id="logoutBtn">Lock Console</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-main section-container">
+            <div class="admin-grid-layout">
+                
+                <!-- Left Column: Product Entry Form -->
+                <section class="admin-card form-section">
+                    <h3>Add New Catalog Product</h3>
+                    <p class="section-desc">Create a new item to instantly add to the homepage grid.</p>
+                    
+                    <form id="productForm" class="admin-form">
+                        <div class="form-group">
+                            <label for="pName">Product Name</label>
+                            <input type="text" id="pName" placeholder="e.g. Premium Memory Foam Pillow" required>
+                        </div>
+                        
+                        <div class="form-group-row">
+                            <div class="form-group">
+                                <label for="pCategory">Category</label>
+                                <select id="pCategory" required>
+                                    <option value="furnishing">Home Furnishing</option>
+                                    <option value="cleaning-bath">Home Cleaning & Bath</option>
+                                    <option value="decor">Home Decor</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pPrice">Price (₹)</label>
+                                <input type="number" id="pPrice" placeholder="e.g. 1899" required min="1">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pMaterial">Material / Material Spec</label>
+                            <input type="text" id="pMaterial" placeholder="e.g. 100% Combed Cotton / Memory Foam" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pDesc">Product Description</label>
+                            <textarea id="pDesc" rows="3" placeholder="Briefly describe the product design, materials, and benefits..." required></textarea>
+                        </div>
+
+                        <!-- Image Input Selection -->
+                        <div class="form-group">
+                            <label>Product Image Source</label>
+                            <div class="image-mode-tabs">
+                                <button type="button" class="img-tab active" id="tabUpload">Upload File</button>
+                                <button type="button" class="img-tab" id="tabRef">Local Folder Reference</button>
+                            </div>
+
+                            <!-- Image Option A: Upload -->
+                            <div class="image-input-container" id="uploadInputContainer">
+                                <label class="file-drop-area" for="pFile">
+                                    <i data-lucide="upload-cloud"></i>
+                                    <span>Select Image File</span>
+                                    <small>Supports PNG, JPG, WEBP</small>
+                                    <input type="file" id="pFile" accept="image/*">
+                                </label>
+                                <div class="file-selected-status" id="fileStatus">No file chosen</div>
+                            </div>
+
+                            <!-- Image Option B: Path Reference -->
+                            <div class="image-input-container hidden" id="refInputContainer">
+                                <input type="text" id="pRef" placeholder="e.g. images/my_new_pillow.png">
+                                <p class="input-helper">Place your image file in the site's <code>images/</code> folder on your computer, and type its filename above.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pFlipkart">Flipkart Search Query / ID (Optional)</label>
+                            <input type="text" id="pFlipkart" placeholder="e.g. pillow_sleeping or custom keywords">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary submit-btn">
+                            <i data-lucide="plus-circle" class="btn-icon"></i>
+                            Publish Product
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Right Column: Card Preview & Custom Inventory List -->
+                <div class="admin-preview-column">
+                    <!-- Preview Card -->
+                    <section class="admin-card preview-section">
+                        <h3>Live Showcase Preview</h3>
+                        <p class="section-desc">What your product looks like on the active dark theme grid.</p>
+                        
+                        <div class="preview-card-wrapper">
+                            <!-- Mimic of Website Product Card -->
+                            <div class="product-card" id="previewCard">
+                                <div class="product-image-container">
+                                    <img src="images/product_pillow.png" alt="Preview Image" class="product-image" id="previewImg">
+                                    <span class="product-tag">Preview</span>
+                                </div>
+                                <div class="product-info">
+                                    <h3 class="product-name" id="previewName">Product Name</h3>
+                                    <p class="product-description" id="previewDesc">Product description will be rendered here as you type.</p>
+                                    <div class="product-meta">
+                                        <span class="product-material" id="previewMaterial">Stoneware Ceramic</span>
+                                        <div class="price-container">
+                                            <span class="price" id="previewPrice">₹0</span>
+                                        </div>
+                                    </div>
+                                    <div class="product-actions">
+                                        <button class="btn btn-flipkart" disabled>Buy on Flipkart</button>
+                                        <button class="btn btn-whatsapp" disabled>
+                                            <div class="whatsapp-btn-content">
+                                                <i data-lucide="message-circle" class="btn-icon"></i>
+                                                <span>WhatsApp Direct</span>
+                                            </div>
+                                            <span class="whatsapp-discount-tag">Save 5%</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Custom Inventory List -->
+                    <section class="admin-card inventory-section">
+                        <h3>Manage Added Products</h3>
+                        <p class="section-desc">Added items that are currently running on your site catalog.</p>
+                        
+                        <div class="inventory-table-container">
+                            <table class="inventory-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryList">
+                                    <!-- Populated dynamically via JS -->
+                                    <tr class="empty-row">
+                                        <td colspan="4">No custom products added yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Script -->
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // -------------------------------------------------------------
+        // ADMIN PANEL PAGE SCRIPTS
+        // -------------------------------------------------------------
+        
+        const lockScreen = document.getElementById("lockScreen");
+        const adminDashboard = document.getElementById("adminDashboard");
+        const lockForm = document.getElementById("lockForm");
+        const accessCodeInput = document.getElementById("accessCode");
+        const loginError = document.getElementById("loginError");
+        const logoutBtn = document.getElementById("logoutBtn");
+
+        const AUTH_KEY = "plutoi_admin_authenticated";
+        const PASSWORD_OTP = "651506";
+
+        // Check auth status on page load
+        if (sessionStorage.getItem(AUTH_KEY) === "true") {
+            showDashboard();
+        }
+
+        // Login Handler
+        lockForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const code = accessCodeInput.value.trim();
+
+            if (code === PASSWORD_OTP) {
+                sessionStorage.setItem(AUTH_KEY, "true");
+                loginError.style.display = "none";
+                showDashboard();
+            } else {
+                loginError.style.display = "block";
+                accessCodeInput.value = "";
+                accessCodeInput.focus();
+            }
+        });
+
+        // Logout/Lock handler
+        logoutBtn.addEventListener("click", () => {
+            sessionStorage.removeItem(AUTH_KEY);
+            hideDashboard();
+        });
+
+        function showDashboard() {
+            lockScreen.style.display = "none";
+            adminDashboard.classList.remove("hidden");
+            renderInventoryTable();
+        }
+
+        function hideDashboard() {
+            lockScreen.style.display = "flex";
+            adminDashboard.classList.add("hidden");
+            accessCodeInput.value = "";
+            accessCodeInput.focus();
+        }
+
+        // -------------------------------------------------------------
+        // IMAGE INPUT MODE TABS
+        // -------------------------------------------------------------
+        const tabUpload = document.getElementById("tabUpload");
+        const tabRef = document.getElementById("tabRef");
+        const uploadInputContainer = document.getElementById("uploadInputContainer");
+        const refInputContainer = document.getElementById("refInputContainer");
+        
+        let imageSourceMode = "upload"; // "upload" or "ref"
+        let base64ImageData = "";       // Base64 storage
+
+        tabUpload.addEventListener("click", () => {
+            tabUpload.classList.add("active");
+            tabRef.classList.remove("active");
+            uploadInputContainer.classList.remove("hidden");
+            refInputContainer.classList.add("hidden");
+            imageSourceMode = "upload";
+            updatePreviewImage();
+        });
+
+        tabRef.addEventListener("click", () => {
+            tabRef.classList.add("active");
+            tabUpload.classList.remove("active");
+            refInputContainer.classList.remove("hidden");
+            uploadInputContainer.classList.add("hidden");
+            imageSourceMode = "ref";
+            updatePreviewImage();
+        });
+
+        // -------------------------------------------------------------
+        // PREVIEW SYNCRONIZATION
+        // -------------------------------------------------------------
+        const pName = document.getElementById("pName");
+        const pMaterial = document.getElementById("pMaterial");
+        const pDesc = document.getElementById("pDesc");
+        const pPrice = document.getElementById("pPrice");
+        const pRef = document.getElementById("pRef");
+        const pFile = document.getElementById("pFile");
+
+        const previewImg = document.getElementById("previewImg");
+        const previewName = document.getElementById("previewName");
+        const previewDesc = document.getElementById("previewDesc");
+        const previewMaterial = document.getElementById("previewMaterial");
+        const previewPrice = document.getElementById("previewPrice");
+        const fileStatus = document.getElementById("fileStatus");
+
+        // Listen for input changes to update preview
+        pName.addEventListener("input", () => {
+            previewName.textContent = pName.value || "Product Name";
+        });
+
+        pMaterial.addEventListener("input", () => {
+            previewMaterial.textContent = pMaterial.value || "Material Spec";
+        });
+
+        pDesc.addEventListener("input", () => {
+            previewDesc.textContent = pDesc.value || "Product description will be rendered here as you type.";
+        });
+
+        pPrice.addEventListener("input", () => {
+            previewPrice.textContent = pPrice.value ? `₹${Number(pPrice.value).toLocaleString('en-IN')}` : "₹0";
+        });
+
+        pRef.addEventListener("input", updatePreviewImage);
+
+        // File uploader handler
+        pFile.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileStatus.textContent = file.name;
+                
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    base64ImageData = evt.target.result;
+                    updatePreviewImage();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                fileStatus.textContent = "No file chosen";
+                base64ImageData = "";
+                updatePreviewImage();
+            }
+        });
+
+        function updatePreviewImage() {
+            if (imageSourceMode === "upload") {
+                previewImg.src = base64ImageData || "images/product_pillow.png";
+            } else {
+                previewImg.src = pRef.value.trim() || "images/product_pillow.png";
+            }
+        }
+
+        // -------------------------------------------------------------
+        // INVENTORY PERSISTENCE & DATA MANAGEMENT
+        // -------------------------------------------------------------
+        const productForm = document.getElementById("productForm");
+        const inventoryList = document.getElementById("inventoryList");
+        const LOCAL_STORAGE_KEY = "plutoi_custom_products";
+
+        // Handle Add Product Submit
+        productForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const name = pName.value.trim();
+            const category = document.getElementById("pCategory").value;
+            const price = parseFloat(pPrice.value);
+            const material = pMaterial.value.trim();
+            const desc = pDesc.value.trim();
+            const flipkartId = document.getElementById("pFlipkart").value.trim() || "plutohome";
+            
+            // Handle image path
+            let imagePath = "";
+            if (imageSourceMode === "upload") {
+                if (!base64ImageData) {
+                    alert("Please select an image file to upload, or switch to Local Folder Reference.");
+                    return;
+                }
+                imagePath = base64ImageData;
+            } else {
+                imagePath = pRef.value.trim();
+                if (!imagePath) {
+                    alert("Please enter a local file reference path (e.g. images/my_pillow.png).");
+                    return;
+                }
+            }
+
+            const newProduct = {
+                id: "custom_" + Date.now(),
+                name,
+                category,
+                price,
+                material,
+                desc,
+                image: imagePath,
+                flipkartId
+            };
+
+            // Save to localStorage
+            const existingProducts = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+            existingProducts.push(newProduct);
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existingProducts));
+
+            // Reset Form and Preview
+            productForm.reset();
+            base64ImageData = "";
+            fileStatus.textContent = "No file chosen";
+            previewName.textContent = "Product Name";
+            previewDesc.textContent = "Product description will be rendered here as you type.";
+            previewMaterial.textContent = "Material Spec";
+            previewPrice.textContent = "₹0";
+            previewImg.src = "images/product_pillow.png";
+
+            alert("Product added successfully to your main storefront catalogue!");
+            renderInventoryTable();
+        });
+
+        // Render products in control table
+        function renderInventoryTable() {
+            const products = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+            
+            if (products.length === 0) {
+                inventoryList.innerHTML = `
+                    <tr class="empty-row">
+                        <td colspan="4">No custom products added yet.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            inventoryList.innerHTML = "";
+            products.forEach(p => {
+                const tr = document.createElement("tr");
+                
+                // Map category code to human readable name
+                const catNames = {
+                    "furnishing": "Home Furnishing",
+                    "cleaning-bath": "Cleaning & Bath",
+                    "decor": "Home Decor"
+                };
+
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(p.name)}</strong></td>
+                    <td><span class="cat-badge badge-${p.category}">${catNames[p.category] || p.category}</span></td>
+                    <td>₹${p.price.toLocaleString('en-IN')}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteProduct('${p.id}')">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </td>
+                `;
+                inventoryList.appendChild(tr);
+            });
+
+            // Reinitialize icons in newly created table rows
+            lucide.createIcons();
+        }
+
+        // Delete Product Handler
+        window.deleteProduct = function(productId) {
+            if (confirm("Are you sure you want to remove this product from the catalogue?")) {
+                const products = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+                const filtered = products.filter(p => p.id !== productId);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(filtered));
+                renderInventoryTable();
+            }
+        };
+
+        // Simple HTML Escaper for Safety
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
+</body>
+</html>
